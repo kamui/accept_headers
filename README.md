@@ -4,7 +4,7 @@
 
 AcceptHeaders parses HTTP `Accept`, `Accept-Encoding`, and `Accept-Language` headers and negotiates a match against the representations your application supports. It has no runtime dependencies.
 
-This README describes version 0.3.0. See [Upgrading from 0.2.0 to 0.3.0](#upgrading-from-020-to-030) before updating. For older installations, also see [Upgrading from 0.1.0 to 0.2.0](#upgrading-from-010-to-020).
+This README describes version 0.3.1. See [Upgrading from 0.3.0 to 0.3.1](#upgrading-from-030-to-031) if you extend the gem's classes. For older installations, also see [Upgrading from 0.2.0 to 0.3.0](#upgrading-from-020-to-030) and [Upgrading from 0.1.0 to 0.2.0](#upgrading-from-010-to-020).
 
 Negotiation follows [RFC 9110, sections 12.4 and 12.5](https://www.rfc-editor.org/rfc/rfc9110.html#section-12.4). Language matching uses [RFC 4647 Basic Filtering](https://www.rfc-editor.org/rfc/rfc4647.html#section-3.3.1). `Accept-Charset` is not supported because it is deprecated.
 
@@ -15,7 +15,7 @@ CI covers the maintained Ruby series: 3.3, 3.4, and 4.0. Older Ruby versions rem
 Add the gem to your Gemfile and run `bundle install`:
 
 ```ruby
-gem 'accept_headers', '~> 0.3.0'
+gem 'accept_headers', '~> 0.3.1'
 ```
 
 ## Usage
@@ -162,6 +162,16 @@ run lambda { |env|
 ```
 
 This example supports version 2 of an unencoded JSON body in two English locales. It chooses to honor negotiation failures with `406`. Applications can choose a different fallback policy. When request headers influence response selection, set `Vary` so caches distinguish the variants. Rack 3 response header names must be lowercase.
+
+## Upgrading from 0.3.0 to 0.3.1
+
+Version 0.3.1 reduces the CPU cost of large headers. Negotiation results and the order of `#list` do not change, so most applications need no changes. Check these points if you extend the gem's classes:
+
+- Negotiators parse their header on first use instead of in the constructor.
+- During negotiation, `MediaType#match` receives a `MediaType` instead of a string.
+- `#list` no longer uses `<=>`, so overriding it on an entry class has no effect on the order.
+- A custom class that includes `Negotiatable` needs entries that define `specificity` as an array of numbers, with the same length for every entry.
+- A `negotiate` override in a module included in `Encoding::Negotiator`, or placed on `Negotiatable` itself, no longer runs for encodings. Prepend it to `Encoding::Negotiator` instead.
 
 ## Upgrading from 0.2.0 to 0.3.0
 

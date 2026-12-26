@@ -1,4 +1,4 @@
-## Unreleased
+## 0.3.1 / December 26, 2026
 
   * Parse request headers on first use, so the middleware does no parsing for requests that never negotiate.
   * Stop parsing supported media types again for every `Accept` entry, and compute sort keys once per entry. This reduces the CPU cost of very large headers.
