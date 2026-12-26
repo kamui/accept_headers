@@ -22,6 +22,18 @@ class ParsingCostSpec < Minitest::Test
     assert_equal 'text/html', negotiator.negotiate('text/html').media_range
   end
 
+  def test_negotiators_frozen_without_calling_freeze_still_negotiate
+    [['text/html', AcceptHeaders::MediaType], ['gzip', AcceptHeaders::Encoding], ['en', AcceptHeaders::Language]].each do |value, type|
+      negotiator = type::Negotiator.new(value)
+
+      [negotiator.clone(freeze: true), Marshal.load(Marshal.dump(negotiator), freeze: true)].each do |frozen|
+        assert_predicate frozen, :frozen?
+        assert_equal type::Negotiator.new(value).negotiate(value), frozen.negotiate(value)
+        assert_equal "#{value};q=1", frozen.to_s
+      end
+    end
+  end
+
   def test_changing_the_header_string_does_not_affect_a_negotiator
     header = +'text/html'
     negotiator = AcceptHeaders::MediaType::Negotiator.new(header)

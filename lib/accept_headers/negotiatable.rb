@@ -15,6 +15,8 @@ module AcceptHeaders
     end
 
     def list
+      # clone(freeze: true) and Marshal.load(freeze: true) skip #freeze, so there may be no list to reuse.
+      return @list || parse(@header) if frozen?
       @list ||= parse(@header)
     end
 
