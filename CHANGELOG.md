@@ -1,3 +1,7 @@
+## Unreleased
+
+  * Raise `InvalidQError` for quality values such as `0.00001`, which Ruby prints in scientific notation and which were accepted before.
+
 ## 0.3.1 / December 26, 2026
 
   * Parse request headers on first use, so the middleware does no parsing for requests that never negotiate.
