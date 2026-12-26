@@ -15,21 +15,7 @@ module AcceptHeaders
     end
 
     def <=>(other)
-      if q < other.q
-        -1
-      elsif q > other.q
-        1
-      elsif (type == '*' && other.type != '*') || (subtype == '*' && other.subtype != '*')
-        -1
-      elsif (type != '*' && other.type == '*') || (subtype != '*' && other.subtype == '*')
-        1
-      elsif extensions.size < other.extensions.size
-        -1
-      elsif extensions.size > other.extensions.size
-        1
-      else
-        0
-      end
+      [q, specificity] <=> [other.q, other.specificity]
     end
 
     def type=(value)

@@ -10,19 +10,11 @@ module AcceptHeaders
     end
 
     def reject?(other)
-      if q != 0.0
-        false
-      else
-        match(other)
-      end
+      q.zero? && match(other)
     end
 
     def accept?(other)
-      if q == 0.0
-        false
-      else
-        match(other)
-      end
+      !q.zero? && match(other)
     end
 
     def q=(value)

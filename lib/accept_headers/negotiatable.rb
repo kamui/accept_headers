@@ -5,7 +5,6 @@ module AcceptHeaders
     class Error < StandardError; end
     class ParseError < Error; end
 
-    Q_PATTERN = /\A[ \t]*q[ \t]*=[ \t]*(?<q>.*?)[ \t]*\z/im
     QVALUE_PATTERN = /\A(?:0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)\z/
     SUPPORTED_CONTROL_PATTERN = /[\x00-\x08\x0A-\x1F\x7F]/n
 
@@ -84,7 +83,7 @@ module AcceptHeaders
       raise NotImplementedError.new("#parse_item(entry) is not implemented")
     end
 
-    def parse(header, &block)
+    def parse(header)
       return no_header unless header
       header = header.dup
       header.sub!(/\A#{self.class::HEADER_PREFIX}\s*/i, '')
@@ -136,9 +135,8 @@ module AcceptHeaders
     def parse_q(header)
       return 1 unless header
       split_quoted(header, ';').each do |parameter|
-        q_match = Q_PATTERN.match(parameter)
-        next unless q_match
-        value = q_match[:q]
+        name, value = parameter.split('=', 2).map(&:strip)
+        next unless value && name.casecmp?('q')
         return QVALUE_PATTERN.match(value) ? value.to_f : 0.001
       end
       1

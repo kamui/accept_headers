@@ -11,13 +11,8 @@ module AcceptHeaders
       HEADER_PREFIX = 'Accept-Language:'.freeze
 
       def negotiate(supported)
-        support, match = super(supported)
-        return nil if support.nil? && match.nil?
-        begin
-          return parse(support).first
-        rescue Language::Error
-          return nil
-        end
+        support, = super(supported)
+        support && parse(support).first
       end
 
       private
