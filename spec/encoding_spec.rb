@@ -56,6 +56,12 @@ describe AcceptHeaders::Encoding do
     subject.new('gzip', q: 0.123)
   end
 
+  it "raises an InvalidQError if q has more than a precision of 3 in scientific notation" do
+    -> do
+      subject.new('gzip', q: 0.00001)
+    end.must_raise AcceptHeaders::Encoding::InvalidQError
+  end
+
   it "converts to hash" do
     subject.new('gzip').to_h.must_equal({
       encoding: 'gzip',
