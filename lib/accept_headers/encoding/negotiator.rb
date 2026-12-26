@@ -7,7 +7,7 @@ module AcceptHeaders
       include Negotiatable
 
       ENCODING_PATTERN = /\A[ \t]*(?<encoding>[A-Za-z0-9!#$%&'*+.^_`|~\-]+)[ \t]*\z/
-      HEADER_PREFIX = 'Accept-Encoding:'
+      HEADER_PREFIX = 'Accept-Encoding:'.freeze
 
       def negotiate(supported)
         supported = validate_supported_values(supported)

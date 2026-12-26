@@ -22,6 +22,23 @@ class ParsingCostSpec < Minitest::Test
     assert_equal 'text/html', negotiator.negotiate('text/html').media_range
   end
 
+  def test_shareable_copies_can_parse_their_header_in_another_ractor
+    skip 'Ractor is not available' unless defined?(Ractor)
+
+    # Runs in its own process because starting a Ractor makes TracePoint miss calls in the other tests on Ruby 3.4.
+    script = <<-'RUBY'
+      [['text/html', AcceptHeaders::MediaType], ['gzip', AcceptHeaders::Encoding], ['en', AcceptHeaders::Language]].each do |value, type|
+        negotiator = Ractor.make_shareable(type::Negotiator.new(value).clone(freeze: true))
+        ractor = Ractor.new(negotiator, value.dup.freeze) { |shared, offer| "#{shared} #{shared.accept?(offer)}" }
+        puts ractor.respond_to?(:value) ? ractor.value : ractor.take
+      end
+    RUBY
+    lib = File.expand_path('../lib', __dir__)
+    output = IO.popen([RbConfig.ruby, '-W0', '-I', lib, '-raccept_headers', '-e', script], &:read)
+
+    assert_equal ['text/html;q=1 true', 'gzip;q=1 true', 'en;q=1 true'], output.lines.map(&:chomp)
+  end
+
   def test_negotiators_frozen_without_calling_freeze_still_negotiate
     [['text/html', AcceptHeaders::MediaType], ['gzip', AcceptHeaders::Encoding], ['en', AcceptHeaders::Language]].each do |value, type|
       negotiator = type::Negotiator.new(value)
