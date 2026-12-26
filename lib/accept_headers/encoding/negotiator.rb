@@ -35,6 +35,10 @@ module AcceptHeaders
         end
       end
 
+      def sort_key(item)
+        [-item.q]
+      end
+
       def no_header
         [Encoding.new]
       end

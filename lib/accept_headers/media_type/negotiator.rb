@@ -12,11 +12,14 @@ module AcceptHeaders
 
       def negotiate(supported)
         support, = super(supported)
-        return nil if support.nil?
-        parse(support).first
+        support && parse_offer(support)
       end
 
       private
+      def parse_offer(support)
+        parse(support).first
+      end
+
       def valid_supported_value?(value)
         media_range_string, *parameters = split_quoted(value.b, ';')
         media_range = MEDIA_TYPE_PATTERN.match(media_range_string)

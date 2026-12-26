@@ -1,3 +1,9 @@
+## Unreleased
+
+  * Parse request headers on first use, so the middleware does no parsing for requests that never negotiate.
+  * Parse each supported media type once per negotiation instead of once per `Accept` entry, and compute sort keys once per entry. This reduces the CPU cost of very large headers.
+  * Keep header order for entries with equal preference on every platform.
+
 ## 0.3.0 / October 21, 2026
 
   * Validate every supported offer before negotiation and raise `AcceptHeaders::InvalidSupportedValue` for invalid application configuration. Supported offers must be concrete values without quality weights; request parsing remains lenient.

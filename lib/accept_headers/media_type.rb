@@ -89,10 +89,12 @@ module AcceptHeaders
     end
 
     def match(media_range_string)
-      return false if media_range_string.nil? || media_range_string.strip.empty?
-      candidates = Negotiator.new(media_range_string).list
-      return false unless candidates.size == 1
-      candidate = candidates.first
+      candidate = media_range_string
+      unless candidate.is_a?(MediaType)
+        candidates = Negotiator.new(candidate.to_s).list
+        return false unless candidates.size == 1
+        candidate = candidates.first
+      end
       return false unless (type == '*' || type == candidate.type) &&
         (subtype == '*' || subtype == candidate.subtype)
 
