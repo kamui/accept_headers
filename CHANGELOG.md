@@ -4,6 +4,7 @@
   * Stop parsing supported media types again for every `Accept` entry, and compute sort keys once per entry. This reduces the CPU cost of very large headers.
   * Keep header order for entries with equal preference on every platform.
   * `MediaType#match` also accepts a `MediaType`, which negotiation now passes in place of the supported string.
+  * Order `#list` by `q` and then `specificity` instead of `<=>`; encodings still use `q` alone. Overriding `<=>` on an entry class no longer changes the order, and entries of a custom class that includes `Negotiatable` must define `specificity` as an array of numbers.
 
 ## 0.3.0 / October 21, 2026
 
