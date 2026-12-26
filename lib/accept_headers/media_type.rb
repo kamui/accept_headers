@@ -89,7 +89,7 @@ module AcceptHeaders
     end
 
     def match(candidate)
-      return false if candidate.nil?
+      return false unless candidate
       unless candidate.is_a?(MediaType)
         candidates = Negotiator.new(candidate).list
         return false unless candidates.size == 1
