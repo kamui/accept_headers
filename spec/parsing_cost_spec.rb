@@ -9,6 +9,19 @@ class ParsingCostSpec < Minitest::Test
     assert_equal 1, count_parses { 2.times { env['accept_headers.media_types'].list } }
   end
 
+  def test_header_is_parsed_once_across_negotiations
+    negotiator = AcceptHeaders::Language::Negotiator.new('en, fr')
+
+    # Each successful negotiation also parses the selected tag to build its result.
+    assert_equal 1 + 2, count_parses { 2.times { negotiator.negotiate(%w[de en fr]) } }
+  end
+
+  def test_negotiators_frozen_before_first_use_still_negotiate
+    negotiator = AcceptHeaders::MediaType::Negotiator.new('text/html').freeze
+
+    assert_equal 'text/html', negotiator.negotiate('text/html').media_range
+  end
+
   def test_changing_the_header_string_does_not_affect_a_negotiator
     header = +'text/html'
     negotiator = AcceptHeaders::MediaType::Negotiator.new(header)

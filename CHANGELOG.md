@@ -1,8 +1,9 @@
 ## Unreleased
 
   * Parse request headers on first use, so the middleware does no parsing for requests that never negotiate.
-  * Parse each supported media type once per negotiation instead of once per `Accept` entry, and compute sort keys once per entry. This reduces the CPU cost of very large headers.
+  * Stop parsing supported media types again for every `Accept` entry, and compute sort keys once per entry. This reduces the CPU cost of very large headers.
   * Keep header order for entries with equal preference on every platform.
+  * `MediaType#match` also accepts a `MediaType`, which negotiation now passes in place of the supported string.
 
 ## 0.3.0 / October 21, 2026
 

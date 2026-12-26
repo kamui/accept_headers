@@ -18,6 +18,11 @@ module AcceptHeaders
       @list ||= parse(@header)
     end
 
+    def freeze
+      list
+      super
+    end
+
     def negotiate(supported)
       supported = validate_supported_values(supported)
       candidates = supported.each_with_index.map do |support, support_index|
