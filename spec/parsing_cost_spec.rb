@@ -34,12 +34,25 @@ class ParsingCostSpec < Minitest::Test
     assert_equal %w[* gzip], AcceptHeaders::Encoding::Negotiator.new('*, gzip').list.map(&:encoding)
   end
 
+  def test_specificity_is_computed_once_per_entry_when_sorting
+    header = Array.new(100) { |index| ['a', 'a-b', 'a-b-c'][index % 3] }.join(',')
+    calls = count_calls(AcceptHeaders::Language, :specificity) do
+      AcceptHeaders::Language::Negotiator.new(header).list
+    end
+
+    assert_equal 100, calls
+  end
+
   private
 
-  def count_parses
+  def count_parses(&block)
+    count_calls(AcceptHeaders::Negotiatable, :parse, &block)
+  end
+
+  def count_calls(owner, method_name)
     count = 0
     trace = TracePoint.new(:call) do |point|
-      count += 1 if point.method_id == :parse && point.defined_class == AcceptHeaders::Negotiatable
+      count += 1 if point.method_id == method_name && point.defined_class == owner
     end
     trace.enable { yield }
     count
