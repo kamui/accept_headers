@@ -8,15 +8,18 @@ module AcceptHeaders
 
       MEDIA_TYPE_PATTERN = /\A[ \t]*(?<type>[!#$%&'*+\-.^_`|~0-9A-Za-z]+)(?:\/(?<subtype>[!#$%&'*+\-.^_`|~0-9A-Za-z]+))?[ \t]*\z/
       PARAMS_PATTERN = /\A\s*(?<attribute>[!#$%&'*+\-.^_`|~0-9A-Za-z]+)\s*=\s*(?<value>[!#$%&'*+\-.^_`|~0-9A-Za-z]+|"(?:[\t !#-\[\]-~\x80-\xFF]|\\[\t -~\x80-\xFF])*")\s*\z/n
-      HEADER_PREFIX = 'Accept:'
+      HEADER_PREFIX = 'Accept:'.freeze
 
       def negotiate(supported)
         support, = super(supported)
-        return nil if support.nil?
-        parse(support).first
+        support && parse_offer(support)
       end
 
       private
+      def parse_offer(support)
+        parse(support).first
+      end
+
       def valid_supported_value?(value)
         media_range_string, *parameters = split_quoted(value.b, ';')
         media_range = MEDIA_TYPE_PATTERN.match(media_range_string)

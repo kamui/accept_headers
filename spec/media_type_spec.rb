@@ -271,6 +271,13 @@ describe AcceptHeaders::MediaType do
       subject.new('text', 'html').accept?(nil).must_equal false
     end
 
+    it "does not treat nil or false as a missing header" do
+      [nil, false].each do |value|
+        subject.new.match(value).must_equal false
+        subject.new.accept?(value).must_equal false
+      end
+    end
+
     # TODO: test *
     it "not accepted if..." do
       a = subject.new('text', 'plain')

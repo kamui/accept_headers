@@ -5,21 +5,44 @@ module AcceptHeaders
     class Error < StandardError; end
     class ParseError < Error; end
 
-    attr_reader :list
-
     Q_PATTERN = /\A[ \t]*q[ \t]*=[ \t]*(?<q>.*?)[ \t]*\z/im
     QVALUE_PATTERN = /\A(?:0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)\z/
     SUPPORTED_CONTROL_PATTERN = /[\x00-\x08\x0A-\x1F\x7F]/n
 
     def initialize(header)
       header = header.b if header && !header.valid_encoding?
-      @list = parse(header)
+      @header = header.dup
+    end
+
+    def list
+      # clone(freeze: true) and Marshal.load(freeze: true) skip #freeze, so there may be no list to reuse.
+      return @list || parse(@header) if frozen?
+      @list ||= parse(@header)
+    end
+
+    def freeze
+      list
+      super
     end
 
     def negotiate(supported)
-      supported = validate_supported_values(supported)
+      best_match(validate_supported_values(supported), list)
+    end
+
+    def accept?(other)
+      negotiate(other) ? true : false
+    end
+
+    def to_s
+      list.join(',')
+    end
+
+    private
+    # Takes the entries because a negotiator frozen without #freeze parses its header on every #list.
+    def best_match(supported, entries)
       candidates = supported.each_with_index.map do |support, support_index|
-        matches = list.each_with_index.select { |part, _| part.match(support.strip) }
+        offer = parse_offer(support)
+        matches = entries.each_with_index.select { |part, _| part.match(offer) }
         part, header_index = matches.max_by do |match, _|
           [match.specificity, match.q.zero? ? 1 : 0, match.q]
         end
@@ -32,15 +55,6 @@ module AcceptHeaders
       best && best.first(2)
     end
 
-    def accept?(other)
-      negotiate(other) ? true : false
-    end
-
-    def to_s
-      list.join(',')
-    end
-
-    private
     def validate_supported_values(supported)
       values = if supported.nil?
         []
@@ -56,6 +70,10 @@ module AcceptHeaders
         end
       end
       values
+    end
+
+    def parse_offer(support)
+      support.strip
     end
 
     def no_header
@@ -82,9 +100,13 @@ module AcceptHeaders
           next
         end
       end
-      list.sort! { |x,y| y <=> x }
+      list.sort_by.with_index { |item, index| [*sort_key(item), index] }
     rescue ParseError
       []
+    end
+
+    def sort_key(item)
+      [-item.q, *item.specificity.map(&:-@)]
     end
 
     def split_quoted(value, delimiter)

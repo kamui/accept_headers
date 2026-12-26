@@ -8,7 +8,7 @@ module AcceptHeaders
 
       LANGUAGE_TAG_PATTERN = /\A[ \t]*(?<primary_tag>[A-Za-z]{1,8}|\*)(?:-(?<subtag>[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*))?[ \t]*\z/
       SUPPORTED_LANGUAGE_TAG_PATTERN = /\A[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*\z/
-      HEADER_PREFIX = 'Accept-Language:'
+      HEADER_PREFIX = 'Accept-Language:'.freeze
 
       def negotiate(supported)
         support, match = super(supported)
