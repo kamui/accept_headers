@@ -26,10 +26,23 @@ module AcceptHeaders
     end
 
     def negotiate(supported)
-      supported = validate_supported_values(supported)
+      best_match(validate_supported_values(supported), list)
+    end
+
+    def accept?(other)
+      negotiate(other) ? true : false
+    end
+
+    def to_s
+      list.join(',')
+    end
+
+    private
+    # Takes the entries because a negotiator frozen without #freeze parses its header on every #list.
+    def best_match(supported, entries)
       candidates = supported.each_with_index.map do |support, support_index|
         offer = parse_offer(support)
-        matches = list.each_with_index.select { |part, _| part.match(offer) }
+        matches = entries.each_with_index.select { |part, _| part.match(offer) }
         part, header_index = matches.max_by do |match, _|
           [match.specificity, match.q.zero? ? 1 : 0, match.q]
         end
@@ -42,15 +55,6 @@ module AcceptHeaders
       best && best.first(2)
     end
 
-    def accept?(other)
-      negotiate(other) ? true : false
-    end
-
-    def to_s
-      list.join(',')
-    end
-
-    private
     def validate_supported_values(supported)
       values = if supported.nil?
         []

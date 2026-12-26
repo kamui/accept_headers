@@ -22,6 +22,17 @@ class ParsingCostSpec < Minitest::Test
     assert_equal 'text/html', negotiator.negotiate('text/html').media_range
   end
 
+  def test_copies_frozen_before_first_use_parse_the_header_once_per_negotiation
+    offers = { AcceptHeaders::MediaType => %w[text/html text/plain], AcceptHeaders::Encoding => %w[gzip br], AcceptHeaders::Language => %w[en fr] }
+
+    offers.each do |type, supported|
+      negotiator = type::Negotiator.new(supported.first)
+      frozen = negotiator.clone(freeze: true)
+
+      assert_equal count_parses { negotiator.negotiate(supported) }, count_parses { frozen.negotiate(supported) }
+    end
+  end
+
   def test_shareable_copies_can_parse_their_header_in_another_ractor
     skip 'Ractor is not available' unless defined?(Ractor)
 

@@ -12,12 +12,13 @@ module AcceptHeaders
       def negotiate(supported)
         supported = validate_supported_values(supported)
         identity = Encoding.new('identity')
-        explicit_identity = list.any? { |part| part.encoding == 'identity' }
+        entries = list
+        explicit_identity = entries.any? { |part| part.encoding == 'identity' }
         candidates = explicit_identity ? supported : supported.reject { |support| identity.match(support) }
-        support, = super(candidates)
+        support, = best_match(candidates, entries)
         return Encoding.new(support) if support
         return nil if explicit_identity || !supported.any? { |value| identity.match(value) }
-        return nil if list.any? { |part| part.encoding == '*' && part.q.zero? }
+        return nil if entries.any? { |part| part.encoding == '*' && part.q.zero? }
         identity
       end
 
