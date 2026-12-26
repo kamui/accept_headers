@@ -48,6 +48,11 @@ describe AcceptHeaders::MediaType do
     subject.new('*', '*').must_be :<, subject.new('text', '*')
   end
 
+  it "orders a wildcard type before a wildcard subtype in both directions" do
+    (subject.new('text', '*') <=> subject.new('*', 'html')).must_equal 1
+    (subject.new('*', 'html') <=> subject.new('text', '*')).must_equal(-1)
+  end
+
   it "raises an InvalidQError if q can't be converted to a float" do
     e = -> do
       subject.new('text', 'html', q: 'a')
