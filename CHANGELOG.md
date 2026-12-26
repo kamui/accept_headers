@@ -1,6 +1,7 @@
-## Unreleased
+## 0.3.2 / December 26, 2026
 
   * Raise `InvalidQError` for quality values such as `0.00001`, which Ruby prints in scientific notation and which were accepted before.
+  * Order hand-built media types such as `*/html` consistently when compared with `text/*`.
   * Ship only library code and documentation in the gem, and require MFA to publish it.
 
 ## 0.3.1 / December 26, 2026
