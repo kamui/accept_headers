@@ -15,7 +15,7 @@ Gem::Specification.new do |spec|
 
   spec.metadata      = { "rubygems_mfa_required" => "true" }
 
-  spec.files         = Dir.chdir(__dir__) { Dir["lib/**/*.rb"] } + %w[CHANGELOG.md LICENSE.txt README.md]
+  spec.files         = IO.popen(%w[git ls-files -z -- lib CHANGELOG.md LICENSE.txt README.md], chdir: __dir__) { |files| files.read.split("\x0") }
   spec.require_paths = ["lib"]
 
   spec.required_ruby_version = '>= 2.4.0'
