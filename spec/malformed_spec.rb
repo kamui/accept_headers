@@ -7,6 +7,18 @@ class MalformedHeaderSpec < Minitest::Test
     assert_equal 'text/html', result.media_range
   end
 
+  def test_only_spaces_and_tabs_are_allowed_around_quality_parameters
+    quality = ->(parameter) { AcceptHeaders::Encoding::Negotiator.new("gzip;#{parameter};v=1").list.first.q }
+
+    assert_equal 0.5, quality.call(" \tq \t= \t0.5\t ")
+    ["\0", "\n", "\v", "\f", "\r"].each do |byte|
+      assert_equal 1.0, quality.call("#{byte}q=0"), byte.inspect
+      assert_equal 1.0, quality.call("q#{byte}=0"), byte.inspect
+      assert_equal 0.001, quality.call("q=#{byte}0"), byte.inspect
+      assert_equal 0.001, quality.call("q=0#{byte}"), byte.inspect
+    end
+  end
+
   def test_present_empty_accept_header_accepts_no_media_types
     ['', " \t", 'Accept:'].each do |header|
       negotiator = AcceptHeaders::MediaType::Negotiator.new(header)

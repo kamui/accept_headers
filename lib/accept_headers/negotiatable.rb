@@ -5,7 +5,8 @@ module AcceptHeaders
     class Error < StandardError; end
     class ParseError < Error; end
 
-    QVALUE_PATTERN = /\A(?:0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)\z/
+    Q_NAME_PATTERN = /\A[ \t]*q[ \t]*\z/i
+    QVALUE_PATTERN = /\A[ \t]*(?<q>0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)[ \t]*\z/
     SUPPORTED_CONTROL_PATTERN = /[\x00-\x08\x0A-\x1F\x7F]/n
 
     def initialize(header)
@@ -135,9 +136,10 @@ module AcceptHeaders
     def parse_q(header)
       return 1 unless header
       split_quoted(header, ';').each do |parameter|
-        name, value = parameter.split('=', 2).map(&:strip)
-        next unless value && name.casecmp?('q')
-        return QVALUE_PATTERN.match(value) ? value.to_f : 0.001
+        name, value = parameter.split('=', 2)
+        next unless value && Q_NAME_PATTERN.match(name)
+        match = QVALUE_PATTERN.match(value)
+        return match ? match[:q].to_f : 0.001
       end
       1
     end
