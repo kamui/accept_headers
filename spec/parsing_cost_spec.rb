@@ -20,6 +20,14 @@ class ParsingCostSpec < Minitest::Test
     negotiator = AcceptHeaders::MediaType::Negotiator.new('text/html').freeze
 
     assert_equal 'text/html', negotiator.negotiate('text/html').media_range
+    assert_equal 0, count_parses { negotiator.list }
+  end
+
+  def test_frozen_copies_reuse_a_header_parsed_before_copying
+    negotiator = AcceptHeaders::MediaType::Negotiator.new('text/html')
+    negotiator.list
+
+    assert_equal 0, count_parses { negotiator.clone(freeze: true).list }
   end
 
   def test_copies_frozen_before_first_use_parse_the_header_once_per_negotiation
